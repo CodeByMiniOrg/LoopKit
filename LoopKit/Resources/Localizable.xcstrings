@@ -8291,6 +8291,12 @@
         }
       }
     },
+    "Maximum IOB for Automatic Boluses" : {
+      "comment" : "Title text for maximum IOB for automatic boluses configuration"
+    },
+    "Maximum IOB for Automatic Boluses is the maximum insulin on board allowed when automatic boluses are delivered. If not set, it defaults to 2x your maximum bolus." : {
+      "comment" : "Descriptive text for maximum IOB for automatic boluses"
+    },
     "mg/dL/min" : {
       "comment" : "The short unit display string for milligrams per liter per minute",
       "localizations" : {

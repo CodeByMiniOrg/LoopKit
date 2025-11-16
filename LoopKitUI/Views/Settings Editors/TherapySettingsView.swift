@@ -281,6 +281,10 @@ extension TherapySettingsView {
             self.maxBasalRateItem
             SettingsDivider()
             self.maxBolusItem
+            if self.viewModel.therapySettings.maximumAutomaticBolusIOB != nil {
+                SettingsDivider()
+                self.maxAutomaticBolusIOBItem
+            }
         }
     }
     
@@ -314,6 +318,24 @@ extension TherapySettingsView {
                     value: self.viewModel.therapySettings.maximumBolus.map { HKQuantity(unit: .internationalUnit(), doubleValue: $0) },
                     unit: .internationalUnit(),
                     guardrail: .maximumBolus(supportedBolusVolumes: maximumBolusVolumes),
+                    isEditing: false,
+                    // Workaround for strange animation behavior on appearance
+                    forceDisableAnimations: true
+                )
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+    
+    private var maxAutomaticBolusIOBItem: some View {
+        HStack {
+            Text(DeliveryLimits.Setting.maximumAutomaticBolusIOB.title)
+            Spacer()
+            if let maximumBolusVolumes = self.viewModel.pumpSupportedIncrements()?.maximumBolusVolumes {
+                GuardrailConstrainedQuantityView(
+                    value: self.viewModel.therapySettings.maximumAutomaticBolusIOB.map { HKQuantity(unit: .internationalUnit(), doubleValue: $0) },
+                    unit: .internationalUnit(),
+                    guardrail: .maximumAutomaticBolusIOB(maximumBolus: self.viewModel.therapySettings.maximumBolus),
                     isEditing: false,
                     // Workaround for strange animation behavior on appearance
                     forceDisableAnimations: true

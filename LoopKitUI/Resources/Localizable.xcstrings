@@ -15335,6 +15335,9 @@
         }
       }
     },
+    "High Maximum IOB for Automatic Boluses" : {
+      "comment" : "Title text for high maximum IOB for automatic boluses warning"
+    },
     "High Pre-Meal Value" : {
       "comment" : "Title text for the low pre-meal value warning",
       "localizations" : {
@@ -17925,6 +17928,9 @@
           }
         }
       }
+    },
+    "Low Maximum IOB for Automatic Boluses" : {
+      "comment" : "Title text for low maximum IOB for automatic boluses warning"
     },
     "Low Pre-Meal Value" : {
       "comment" : "Title text for the low pre-meal value warning",

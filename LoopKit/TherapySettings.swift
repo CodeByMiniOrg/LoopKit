@@ -20,6 +20,8 @@ public struct TherapySettings: Equatable {
 
     public var maximumBolus: Double?
 
+    public var maximumAutomaticBolusIOB: Double?
+
     public var suspendThreshold: GlucoseThreshold?
 
     public var insulinSensitivitySchedule: InsulinSensitivitySchedule?
@@ -49,6 +51,7 @@ public struct TherapySettings: Equatable {
         overridePresets: [TemporaryScheduleOverridePreset]? = nil,
         maximumBasalRatePerHour: Double? = nil,
         maximumBolus: Double? = nil,
+        maximumAutomaticBolusIOB: Double? = nil,
         suspendThreshold: GlucoseThreshold? = nil,
         insulinSensitivitySchedule: InsulinSensitivitySchedule? = nil,
         carbRatioSchedule: CarbRatioSchedule? = nil,
@@ -60,6 +63,7 @@ public struct TherapySettings: Equatable {
         self.overridePresets = overridePresets
         self.maximumBasalRatePerHour = maximumBasalRatePerHour
         self.maximumBolus = maximumBolus
+        self.maximumAutomaticBolusIOB = maximumAutomaticBolusIOB
         self.suspendThreshold = suspendThreshold
         self.insulinSensitivitySchedule = insulinSensitivitySchedule
         self.carbRatioSchedule = carbRatioSchedule
@@ -76,6 +80,7 @@ extension TherapySettings: Codable {
         let correctionRangeOverrides = try container.decodeIfPresent(CorrectionRangeOverrides.self, forKey: .correctionRangeOverrides)
         let maximumBasalRatePerHour = try container.decodeIfPresent(Double.self, forKey: .maximumBasalRatePerHour)
         let maximumBolus = try container.decodeIfPresent(Double.self, forKey: .maximumBolus)
+        let maximumAutomaticBolusIOB = try container.decodeIfPresent(Double.self, forKey: .maximumAutomaticBolusIOB)
         let suspendThreshold = try container.decodeIfPresent(GlucoseThreshold.self, forKey: .suspendThreshold)
         let insulinSensitivitySchedule = try container.decodeIfPresent(InsulinSensitivitySchedule.self, forKey: .insulinSensitivitySchedule)
         let carbRatioSchedule = try container.decodeIfPresent(CarbRatioSchedule.self, forKey: .carbRatioSchedule)
@@ -86,6 +91,7 @@ extension TherapySettings: Codable {
                   correctionRangeOverrides: correctionRangeOverrides,
                   maximumBasalRatePerHour: maximumBasalRatePerHour,
                   maximumBolus: maximumBolus,
+                  maximumAutomaticBolusIOB: maximumAutomaticBolusIOB,
                   suspendThreshold: suspendThreshold,
                   insulinSensitivitySchedule: insulinSensitivitySchedule,
                   carbRatioSchedule: carbRatioSchedule,
@@ -99,6 +105,7 @@ extension TherapySettings: Codable {
         try container.encodeIfPresent(correctionRangeOverrides, forKey: .correctionRangeOverrides)
         try container.encodeIfPresent(maximumBasalRatePerHour, forKey: .maximumBasalRatePerHour)
         try container.encodeIfPresent(maximumBolus, forKey: .maximumBolus)
+        try container.encodeIfPresent(maximumAutomaticBolusIOB, forKey: .maximumAutomaticBolusIOB)
         try container.encodeIfPresent(suspendThreshold, forKey: .suspendThreshold)
         try container.encodeIfPresent(insulinSensitivitySchedule, forKey: .insulinSensitivitySchedule)
         try container.encodeIfPresent(carbRatioSchedule, forKey: .carbRatioSchedule)
@@ -111,6 +118,7 @@ extension TherapySettings: Codable {
         case correctionRangeOverrides
         case maximumBasalRatePerHour
         case maximumBolus
+        case maximumAutomaticBolusIOB
         case suspendThreshold
         case insulinSensitivitySchedule
         case carbRatioSchedule

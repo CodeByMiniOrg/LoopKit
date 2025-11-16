@@ -78,8 +78,12 @@ public struct DeliveryLimitsEditor: View {
             HKQuantity(unit: .internationalUnit(), doubleValue: $0)
         }
         
+        let maxAutomaticBolusIOB = therapySettingsViewModel.therapySettings.maximumAutomaticBolusIOB.map {
+            HKQuantity(unit: .internationalUnit(), doubleValue: $0)
+        }
+        
         self.init(
-            value: DeliveryLimits(maximumBasalRate: maxBasal, maximumBolus: maxBolus),
+            value: DeliveryLimits(maximumBasalRate: maxBasal, maximumBolus: maxBolus, maximumAutomaticBolusIOB: maxAutomaticBolusIOB),
             supportedBasalRates: therapySettingsViewModel.pumpSupportedIncrements()?.basalRates ?? [],
             scheduledBasalRange: therapySettingsViewModel.therapySettings.basalRateSchedule?.valueRange(),
             supportedMaximumBolusVolumes: therapySettingsViewModel.pumpSupportedIncrements()?.maximumBolusVolumes ?? [],
@@ -136,6 +140,7 @@ public struct DeliveryLimitsEditor: View {
             cards: {
                 maximumBasalRateCard
                 maximumBolusCard
+                maximumAutomaticBolusIOBCard
             },
             actionAreaContent: {
                 instructionalContentIfNecessary
@@ -161,6 +166,7 @@ public struct DeliveryLimitsEditor: View {
         guard value.maximumBasalRate != nil, value.maximumBolus != nil else {
             return .disabled
         }
+        // maximumAutomaticBolusIOB is optional, so we don't require it
 
         if isSyncing {
             return .loading
@@ -272,6 +278,56 @@ public struct DeliveryLimitsEditor: View {
             )
         }
     }
+
+    var maximumAutomaticBolusIOBGuardrail: Guardrail<HKQuantity> {
+        return Guardrail.maximumAutomaticBolusIOB(maximumBolus: value.maximumBolus?.doubleValue(for: .internationalUnit()))
+    }
+
+    var maximumAutomaticBolusIOBCard: Card {
+        Card {
+            SettingDescription(text: Text(DeliveryLimits.Setting.maximumAutomaticBolusIOB.localizedDescriptiveText(appName: appName)),
+                               informationalContent: { TherapySetting.deliveryLimits.helpScreen() })
+            ExpandableSetting(
+                isEditing: Binding(
+                    get: { self.settingBeingEdited == .maximumAutomaticBolusIOB },
+                    set: { isEditing in
+                        withAnimation {
+                            self.settingBeingEdited = isEditing ? .maximumAutomaticBolusIOB : nil
+                        }
+                    }
+                ),
+                leadingValueContent: {
+                    Text(DeliveryLimits.Setting.maximumAutomaticBolusIOB.title)
+                },
+                trailingValueContent: {
+                    GuardrailConstrainedQuantityView(
+                        value: value.maximumAutomaticBolusIOB,
+                        unit: .internationalUnit(),
+                        guardrail: maximumAutomaticBolusIOBGuardrail,
+                        isEditing: settingBeingEdited == .maximumAutomaticBolusIOB,
+                        forceDisableAnimations: true
+                    )
+                },
+                expandedContent: {
+                    FractionalQuantityPicker(
+                        value: Binding(
+                            get: { self.value.maximumAutomaticBolusIOB ?? self.maximumAutomaticBolusIOBGuardrail.startingSuggestion ?? self.maximumAutomaticBolusIOBGuardrail.recommendedBounds.upperBound },
+                            set: { newValue in
+                                withAnimation {
+                                    self.value.maximumAutomaticBolusIOB = newValue
+                                }
+                            }
+                        ),
+                        unit: .internationalUnit(),
+                        guardrail: self.maximumAutomaticBolusIOBGuardrail,
+                        selectableValues: self.selectableMaximumBolusVolumes,
+                        usageContext: .independent
+                    )
+                    .accessibility(identifier: "max_automatic_bolus_iob_picker")
+                }
+            )
+        }
+    }
     
     private var instructionalContentIfNecessary: some View {
         return Group {
@@ -314,6 +370,15 @@ public struct DeliveryLimitsEditor: View {
             break
         case .outsideRecommendedRange(let threshold):
             crossedThresholds[.maximumBolus] = threshold
+        }
+
+        if let maxIOB = value.maximumAutomaticBolusIOB {
+            switch maximumAutomaticBolusIOBGuardrail.classification(for: maxIOB) {
+            case .withinRecommendedRange:
+                break
+            case .outsideRecommendedRange(let threshold):
+                crossedThresholds[.maximumAutomaticBolusIOB] = threshold
+            }
         }
 
         return crossedThresholds
@@ -441,16 +506,23 @@ struct DeliveryLimitsGuardrailWarning: View {
                 case .aboveRecommended, .maximum:
                     title = Text(LocalizedString("High Maximum Bolus", comment: "Title text for high maximum bolus warning"))
                 }
+            case .maximumAutomaticBolusIOB:
+                switch threshold {
+                case .minimum, .belowRecommended:
+                    title = Text(LocalizedString("Low Maximum IOB for Automatic Boluses", comment: "Title text for low maximum IOB for automatic boluses warning"))
+                case .aboveRecommended, .maximum:
+                    title = Text(LocalizedString("High Maximum IOB for Automatic Boluses", comment: "Title text for high maximum IOB for automatic boluses warning"))
+                }
             }
 
             return GuardrailWarning(therapySetting: .deliveryLimits, title: title, threshold: threshold)
-        case 2:
+        case 2, 3:
             return GuardrailWarning(
                 therapySetting: .deliveryLimits,
                 title: Text(LocalizedString("Delivery Limits", comment: "Title text for crossed thresholds guardrail warning")),
                 thresholds: Array(crossedThresholds.values))
         default:
-            preconditionFailure("Unreachable: only two delivery limit settings exist")
+            preconditionFailure("Unreachable: only three delivery limit settings exist")
         }
     }
 }

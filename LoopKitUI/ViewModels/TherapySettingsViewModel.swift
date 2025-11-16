@@ -177,6 +177,7 @@ extension TherapySettingsViewModel {
     public func saveDeliveryLimits(limits: DeliveryLimits) {
         therapySettings.maximumBasalRatePerHour = limits.maximumBasalRate?.doubleValue(for: .internationalUnitsPerHour)
         therapySettings.maximumBolus = limits.maximumBolus?.doubleValue(for: .internationalUnit())
+        therapySettings.maximumAutomaticBolusIOB = limits.maximumAutomaticBolusIOB?.doubleValue(for: .internationalUnit())
         delegate?.saveCompletion(therapySettings: therapySettings)
     }
     

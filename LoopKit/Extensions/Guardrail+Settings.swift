@@ -172,4 +172,21 @@ public extension Guardrail where Value == HKQuantity {
             guardrail.absoluteBounds.contains(HKQuantity(unit: .internationalUnit(), doubleValue: $0))
         }
     }
+
+    static func maximumAutomaticBolusIOB(maximumBolus: Double?) -> Guardrail {
+        // IOB can be higher than a single bolus, so we allow up to 60 units
+        // Recommended range is typically 2x to 4x the maximum bolus
+        let minIOB: Double = 1.0
+        let maxIOB: Double = 60.0
+        let recommendedMin = maximumBolus.map { max($0 * 1.5, minIOB) } ?? minIOB
+        let recommendedMax = maximumBolus.map { min($0 * 4.0, maxIOB) } ?? maxIOB
+        let startingSuggestion = maximumBolus.map { $0 * 2.0 } ?? 10.0
+        
+        return Guardrail(
+            absoluteBounds: minIOB...maxIOB,
+            recommendedBounds: recommendedMin...recommendedMax,
+            unit: .internationalUnit(),
+            startingSuggestion: startingSuggestion.clamped(to: recommendedMin...recommendedMax)
+        )
+    }
 }
